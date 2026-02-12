@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Metrics - Customer Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Enriqueta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green: #8dc63f;
+            --orange: #ee6629;
+            --dark: #2c3e50;
+            --light: #f9f9f9;
+            --text: #333333;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--light);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 2px solid var(--border);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .logo img {
+            height: 60px;
+            width: auto;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--green);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            background: white;
+            color: var(--text);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Login Screen */
+        .login-container {
+            max-width: 500px;
+            margin: 80px auto;
+            background: white;
+            border-radius: 16px;
+            padding: 50px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-logo img {
+            height: 80px;
+        }
+
+        .login-title {
+            font-family: 'Enriqueta', serif;
+            font-size: 32px;
+            color: var(--dark);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .login-subtitle {
+            color: var(--text-light);
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(141, 198, 63, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+        }
+
+        .login-btn:hover {
+            background: #7ab82f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(141, 198, 63, 0.3);
+        }
+
+        /* Welcome Email Screen */
+        .email-container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .email-header {
+            background: var(--green);
+            padding: 40px;
+            text-align: center;
+            color: white;
+        }
+
+        .email-header h1 {
+            font-family: 'Enriqueta', serif;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .email-body {
+            padding: 40px;
+        }
+
+        .email-greeting {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .email-text {
+            color: var(--text-light);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .credentials-box {
+            background: #f8faf9;
+            border-left: 4px solid var(--green);
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 8px;
+        }
+
+        .credentials-box strong {
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .credentials-box p {
+            margin: 8px 0;
+            color: var(--text);
+        }
+
+        .email-btn {
+            display: inline-block;
+            padding: 16px 32px;
+            background: var(--orange);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .email-btn:hover {
+            background: #d95620;
+            transform: translateY(-2px);
+        }
+
+        .next-step-btn {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0;
+            padding: 14px 28px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .next-step-btn:hover {
+            background: #7ab82f;
+            transform: translateY(-2px);
+        }
+
+        /* Product Catalog Screen */
+        .welcome-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 24px 32px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .welcome-message h1 {
+            font-family: 'Enriqueta', serif;
+            font-size: 28px;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .welcome-message p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .order-history-btn {
+            padding: 12px 24px;
+            background: white;
+            color: var(--green);
+            border: 2px solid var(--green);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .order-history-btn:hover {
+            background: var(--green);
+            color: white;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            border-color: var(--green);
+            box-shadow: 0 4px 16px rgba(141, 198, 63, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .product-name {
+            font-family: 'Enriqueta', serif;
+            font-size: 20px;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            color: var(--orange);
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .product-last-order {
+            color: var(--text-light);
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .quantity-label {
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .quantity-input {
+            width: 80px;
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .quantity-input:focus {
+            outline: none;
+            border-color: var(--green);
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            background: #7ab82f;
+        }
+
+        .add-to-cart-btn.added {
+            background: #34d399;
+        }
+
+        /* Order Summary */
+        .order-summary {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            border: 2px solid var(--border);
+            position: sticky;
+            top: 120px;
+        }
+
+        .order-summary h2 {
+            font-family: 'Enriqueta', serif;
+            font-size: 24px;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .order-items {
+            margin-bottom: 24px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            font-weight: 500;
+        }
+
+        .item-qty {
+            color: var(--text-light);
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: var(--text-light);
+            padding: 40px 0;
+        }
+
+        .submit-order-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .submit-order-btn:hover:not(:disabled) {
+            background: #7ab82f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(141, 198, 63, 0.3);
+        }
+
+        .submit-order-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Confirmation Screen */
+        .confirmation-container {
+            max-width: 700px;
+            margin: 80px auto;
+            background: white;
+            border-radius: 16px;
+            padding: 60px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .checkmark-circle {
+            width: 100px;
+            height: 100px;
+            background: var(--green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .checkmark-circle svg {
+            width: 50px;
+            height: 50px;
+            stroke: white;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .confirmation-title {
+            font-family: 'Enriqueta', serif;
+            font-size: 36px;
+            color: var(--dark);
+            margin-bottom: 16px;
+        }
+
+        .confirmation-text {
+            color: var(--text-light);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .order-details {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .order-details h3 {
+            font-family: 'Enriqueta', serif;
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .reset-btn {
+            padding: 14px 32px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #7ab82f;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 20px;
+            }
+
+            .logo img {
+                height: 45px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .login-container,
+            .email-container,
+            .confirmation-container {
+                padding: 30px;
+                margin: 40px 20px;
+            }
+
+            .welcome-bar {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header (hidden on login and email screens) -->
+    <div class="header" id="mainHeader" style="display: none;">
+        <div class="logo">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx0fHRsdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR3/2wBDAR0XFyAeIRwhHRwhIR0hISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISH/wAARCABhAYQDASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECAwQFBgf/xAA7EAABAwMBBQYDBgUEAwAAAAABAAIRAyEEMRJBUWFxBROBkaHBBiLRI0JSscHhFBUzYvAWgpLxJDRy/8QAGAEBAAMBAAAAAAAAAAAAAAAAAAECAwT/xAAeEQEBAAICAwEBAAAAAAAAAAAAAQIREiEDMUFRIv/aAAwDAQACEQMRAD8A/cUREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERB/9k=" alt="Fluid Metrics">
+        </div>
+        <div class="user-info">
+            <div class="user-avatar">JS</div>
+            <div>
+                <div style="font-weight: 600;">John Smith</div>
+                <div style="font-size: 12px; color: var(--text-light);">ABC Manufacturing</div>
+            </div>
+            <button class="logout-btn" onclick="showScreen('email')">Logout</button>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-logo">
+                <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx0fHRsdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR3/2wBDAR0XFyAeIRwhHRwhIR0hISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISH/wAARCABhAYQDASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECAwQFBgf/xAA7EAABAwMBBQYDBgUEAwAAAAABAAIRAyEEMRJBUWFxBROBkaHBBiLRI0JSscHhFBUyYvAWgpLxJDRy/8QAGAEBAAMBAAAAAAAAAAAAAAAAAAECAwT/xAAeEQEBAAICAwEBAAAAAAAAAAAAAQIREiEDMUFRIv/aAAwDAQACEQMRAD8A/cUREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERB/9k=" alt="Fluid Metrics">
+            </div>
+            <h1 class="login-title">Customer Login</h1>
+            <p class="login-subtitle">Access your approved products and order history</p>
+            
+            <form onsubmit="event.preventDefault(); showScreen('email');">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" value="john@abcmfg.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="login-btn">Login to Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Welcome Email Screen -->
+    <div class="screen active" id="emailScreen">
+        <div class="email-container">
+            <div class="email-header">
+                <h1>Welcome to Fluid Metrics!</h1>
+            </div>
+            <div class="email-body">
+                <p class="email-greeting">Hi John,</p>
+                <p class="email-text">
+                    Great talking with you! Based on our consultation, I've set up your account with the recommended products for your Sullair compressors.
+                </p>
+                
+                <div class="credentials-box">
+                    <strong>Your login credentials:</strong>
+                    <p><strong>Email:</strong> john@abcmfg.com</p>
+                    <p><strong>Temporary Password:</strong> FluidMetrics2026</p>
+                </div>
+
+                <p class="email-text">
+                    You can order 24/7 and track all your orders in one place.
+                </p>
+
+                <center>
+                    <a href="#" class="email-btn" onclick="event.preventDefault(); showScreen('catalog');">Login to Your Account</a>
+                </center>
+
+                <p class="email-text" style="margin-top: 30px; font-size: 14px;">
+                    Need help? Reply to this email or call us at (555) 123-4567.
+                </p>
+            </div>
+        </div>
+        <button class="next-step-btn" onclick="showScreen('catalog')">Continue to Portal Demo →</button>
+    </div>
+
+    <!-- Product Catalog Screen -->
+    <div class="screen" id="catalogScreen">
+        <div class="container">
+            <div class="welcome-bar">
+                <div class="welcome-message">
+                    <h1>Welcome back, John!</h1>
+                    <p>ABC Manufacturing • Last order: Dec 15, 2025</p>
+                </div>
+                <button class="order-history-btn">View Order History</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 400px; gap: 30px;">
+                <div>
+                    <h2 style="font-family: 'Enriqueta', serif; font-size: 28px; margin-bottom: 24px; color: var(--dark);">Your Products</h2>
+                    <div class="products-grid">
+                        <div class="product-card">
+                            <h3 class="product-name">PuroLube PLUS System</h3>
+                            <div class="product-price">Contact for pricing</div>
+                            <div class="product-last-order">
+                                <span class="status-dot"></span>
+                                Last ordered: Dec 15, 2025
+                            </div>
+                            <div class="quantity-control">
+                                <span class="quantity-label">Quantity:</span>
+                                <input type="number" class="quantity-input" value="0" min="0" id="qty1">
+                            </div>
+                            <button class="add-to-cart-btn" onclick="addToCart('PuroLube PLUS System', 'qty1', this)">Add to Order</button>
+                        </div>
+
+                        <div class="product-card">
+                            <h3 class="product-name">XTEND Additive Concentrate</h3>
+                            <div class="product-price">Contact for pricing</div>
+                            <div class="product-last-order">
+                                <span class="status-dot"></span>
+                                Last ordered: Dec 15, 2025
+                            </div>
+                            <div class="quantity-control">
+                                <span class="quantity-label">Quantity:</span>
+                                <input type="number" class="quantity-input" value="0" min="0" id="qty2">
+                            </div>
+                            <button class="add-to-cart-btn" onclick="addToCart('XTEND Additive Concentrate', 'qty2', this)">Add to Order</button>
+                        </div>
+
+                        <div class="product-card">
+                            <h3 class="product-name">Replacement Filters (XYZ)</h3>
+                            <div class="product-price">Contact for pricing</div>
+                            <div class="product-last-order">
+                                <span class="status-dot"></span>
+                                Last ordered: Oct 3, 2025
+                            </div>
+                            <div class="quantity-control">
+                                <span class="quantity-label">Quantity:</span>
+                                <input type="number" class="quantity-input" value="0" min="0" id="qty3">
+                            </div>
+                            <button class="add-to-cart-btn" onclick="addToCart('Replacement Filters (XYZ)', 'qty3', this)">Add to Order</button>
+                        </div>
+
+                        <div class="product-card">
+                            <h3 class="product-name">Oil Analysis Kit</h3>
+                            <div class="product-price">Contact for pricing</div>
+                            <div class="product-last-order" style="color: #9ca3af;">
+                                Never ordered
+                            </div>
+                            <div class="quantity-control">
+                                <span class="quantity-label">Quantity:</span>
+                                <input type="number" class="quantity-input" value="0" min="0" id="qty4">
+                            </div>
+                            <button class="add-to-cart-btn" onclick="addToCart('Oil Analysis Kit', 'qty4', this)">Add to Order</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="order-summary">
+                        <h2>Order Summary</h2>
+                        <div id="orderItems" class="order-items">
+                            <div class="empty-cart">Your order is empty</div>
+                        </div>
+                        <button class="submit-order-btn" id="submitBtn" disabled onclick="showScreen('confirmation')">Submit Order Request</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Screen -->
+    <div class="screen" id="confirmationScreen">
+        <div class="confirmation-container">
+            <div class="checkmark-circle">
+                <svg viewBox="0 0 52 52">
+                    <polyline points="14 27 22 35 38 19"/>
+                </svg>
+            </div>
+            <h1 class="confirmation-title">Order Request Submitted!</h1>
+            <p class="confirmation-text">
+                Thanks, John! We've received your order request and will process it within 1 business day.
+            </p>
+            
+            <div class="order-details">
+                <h3>Order Summary</h3>
+                <div id="confirmationItems"></div>
+            </div>
+
+            <p class="confirmation-text">
+                You'll receive a confirmation email with tracking information once we ship your order.
+            </p>
+
+            <button class="reset-btn" onclick="resetDemo()">Start New Demo</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+
+        function showScreen(screenName) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show selected screen
+            document.getElementById(screenName + 'Screen').classList.add('active');
+
+            // Show/hide header based on screen
+            const header = document.getElementById('mainHeader');
+            if (screenName === 'login' || screenName === 'email') {
+                header.style.display = 'none';
+            } else {
+                header.style.display = 'flex';
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function addToCart(productName, qtyId, button) {
+            const qty = parseInt(document.getElementById(qtyId).value);
+            
+            if (qty === 0) {
+                alert('Please enter a quantity greater than 0');
+                return;
+            }
+
+            // Check if item already exists in cart
+            const existingIndex = cart.findIndex(item => item.name === productName);
+            
+            if (existingIndex > -1) {
+                // Update quantity
+                cart[existingIndex].quantity = qty;
+            } else {
+                // Add new item
+                cart.push({ name: productName, quantity: qty });
+            }
+
+            // Visual feedback
+            button.textContent = 'Added ✓';
+            button.classList.add('added');
+            setTimeout(() => {
+                button.textContent = 'Add to Order';
+                button.classList.remove('added');
+            }, 1500);
+
+            updateOrderSummary();
+        }
+
+        function updateOrderSummary() {
+            const orderItems = document.getElementById('orderItems');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (cart.length === 0) {
+                orderItems.innerHTML = '<div class="empty-cart">Your order is empty</div>';
+                submitBtn.disabled = true;
+            } else {
+                let html = '';
+                cart.forEach(item => {
+                    html += `
+                        <div class="order-item">
+                            <span class="item-name">${item.name}</span>
+                            <span class="item-qty">Qty: ${item.quantity}</span>
+                        </div>
+                    `;
+                });
+                orderItems.innerHTML = html;
+                submitBtn.disabled = false;
+
+                // Update confirmation screen
+                document.getElementById('confirmationItems').innerHTML = html;
+            }
+        }
+
+        function resetDemo() {
+            cart = [];
+            
+            // Reset all quantity inputs
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.value = 0;
+            });
+
+            updateOrderSummary();
+            showScreen('email');
+        }
+    </script>
+</body>
+</html>
